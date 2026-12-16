@@ -84,7 +84,7 @@ Esperado: `ContentService` + `fetch` com redirect funciona de `github.io`. Se, n
 npm test          # 41 testes (node --test), sem dependências
 npm run dev       # servidor local com mock em memória: http://localhost:8080
 ```
-Cobertos automaticamente: 11 votantes/8 categorias/31 indicações e fidelidade ao `index.html` original; votação completa; incompleta; nome, indicação e categoria inválidos; categoria duplicada; voto duplicado; concorrência e rajada; retry idempotente; prazo (23:59:59 aceita, 00:00:00 rejeita); encerramento antecipado; acesso não autorizado ao admin; ausência de credenciais no frontend; vencedores, empates, categoria sem votos; CSV; falha de rede no cliente. 
+Cobertos automaticamente (inclui a aba Apuracao legível): 11 votantes/8 categorias/31 indicações e fidelidade ao `index.html` original; votação completa; incompleta; nome, indicação e categoria inválidos; categoria duplicada; voto duplicado; concorrência e rajada; retry idempotente; prazo (23:59:59 aceita, 00:00:00 rejeita); encerramento antecipado; acesso não autorizado ao admin; ausência de credenciais no frontend; vencedores, empates, categoria sem votos; CSV; falha de rede no cliente. 
 
 **Limites honestos dos testes:** os mocks são síncronos (o Apps Script real também executa cada chamada em sequência dentro do lock, mas a exclusão mútua real só pode ser comprovada na plataforma); navegação mobile e integração real com GitHub Pages/CORS são manuais (`tests/MANUAL.md`). O fluxo completo, a falha de rede e o retry foram exercitados no navegador contra o mock local.
 

@@ -16,7 +16,7 @@ const rid = (n) => `req-${String(n).padStart(8, '0')}`;
 
 test('setup cria as 5 abas e 11 votantes; é idempotente e não apaga votos', () => {
   const { env, vote, state } = fresh();
-  assert.deepEqual(Object.keys(env.sheets).sort(), ['Configuracoes', 'Participacao', 'Resultados', 'Votantes', 'Votos']);
+  assert.deepEqual(Object.keys(env.sheets).sort(), ['Apuracao', 'Configuracoes', 'Participacao', 'Resultados', 'Votantes', 'Votos']);
   assert.equal(env.sheets.Votantes.rows.length, 12); // cabeçalho + 11
   assert.equal(vote('sofia', rid(1)).success, true);
   env.ctx.setupDatabase();
@@ -195,4 +195,15 @@ test('falha na projeção não invalida o voto; rebuildProjections recupera', ()
 test('sem credenciais no código público (só Script Properties)', () => {
   const src = require('fs').readFileSync(require('path').join(__dirname, '../backend/public/Code.gs'), 'utf8');
   assert.ok(!/AKIA|AIza|-----BEGIN|password\s*=|secret\s*=|[0-9A-Za-z_-]{44}/.test(src.replace(/<CATALOG[\s\S]*?CATALOG:END>/, '')));
+});
+
+test('aba Apuracao legível: nomes, votos, percentual e líder/empate', () => {
+  const { env, vote } = fresh();
+  vote('bem', rid(1)); vote('davi', rid(2)); vote('karen', rid(3), fullBallot(1));
+  const rows = env.sheets.Apuracao.rows;
+  assert.equal(rows.length, 1 + 31);
+  const first = rows[1];
+  assert.equal(first[0], 'Melhores momentos do ano'); assert.equal(first[1], 'Carmelita se mudando para um apartamento');
+  assert.equal(first[2], 2); assert.equal(first[3], 66.7); assert.equal(first[4], 'LÍDER');
+  assert.equal(rows[2][4], '');
 });

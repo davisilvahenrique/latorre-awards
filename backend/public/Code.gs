@@ -22,7 +22,7 @@
 var VOTING_DEADLINE_MS = Date.UTC(2026, 11, 17, 3, 0, 0); // 2026-12-17T00:00:00-03:00 (limite EXCLUSIVO)
 var STATE_KEY = 'estado_canonico';
 var EARLY_CLOSE_KEY = 'encerrada_antecipadamente';
-var SHEETS = { VOTERS: 'Votantes', VOTES: 'Votos', PART: 'Participacao', RESULTS: 'Resultados', CONFIG: 'Configuracoes' };
+var SHEETS = { VOTERS: 'Votantes', VOTES: 'Votos', PART: 'Participacao', RESULTS: 'Resultados', READABLE: 'Apuracao', CONFIG: 'Configuracoes' };
 
 // <CATALOG:BEGIN>
 var CATALOG = {
@@ -486,6 +486,20 @@ function rebuildProjectionsFromState_(state) {
     });
   });
   writeTable_(book.getSheetByName(SHEETS.RESULTS), ['categoria_id', 'indicado_id', 'total_votos', 'percentual'], rRows);
+
+  // Apuracao: versão legível (nomes em vez de códigos) para você consultar direto na planilha.
+  var aRows = [];
+  CATALOG.categories.forEach(function (c) {
+    var total = 0, max = 0;
+    c.nominees.forEach(function (n) { var q = state.counts[c.id + '|' + n.id] || 0; total += q; if (q > max) max = q; });
+    var leaders = c.nominees.filter(function (n) { return max > 0 && (state.counts[c.id + '|' + n.id] || 0) === max; }).length;
+    c.nominees.forEach(function (n) {
+      var q = state.counts[c.id + '|' + n.id] || 0;
+      aRows.push([c.title, n.label, q, total ? Math.round((q / total) * 1000) / 10 : 0, q === max && max > 0 ? (leaders > 1 ? 'EMPATE' : 'LÍDER') : '']);
+    });
+  });
+  var ap = book.getSheetByName(SHEETS.READABLE) || book.insertSheet(SHEETS.READABLE);
+  writeTable_(ap, ['categoria', 'indicado', 'votos', 'percentual', 'situacao'], aRows);
 }
 
 function writeTable_(sheet, header, rows) {
@@ -508,6 +522,7 @@ function setupDatabase() {
   ensure(SHEETS.VOTES, ['ballot_id', 'categoria_id', 'indicado_id']);
   ensure(SHEETS.PART, ['voter_id', 'request_id']);
   ensure(SHEETS.RESULTS, ['categoria_id', 'indicado_id', 'total_votos', 'percentual']);
+  ensure(SHEETS.READABLE, ['categoria', 'indicado', 'votos', 'percentual', 'situacao']);
   var cfg = ensure(SHEETS.CONFIG, ['chave', 'valor']);
   cfg.getRange('B:B').setNumberFormat('@'); // texto puro: o JSON não pode ser reinterpretado
 
