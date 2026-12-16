@@ -61,12 +61,12 @@ function createEnv(file, opts = {}) {
     console: { error() {}, log() {} },
     Date: FakeDate, JSON, Math, Object, Array, String, Number, Error, RegExp,
     SpreadsheetApp: { openById: () => book, flush() {} },
-    PropertiesService: { getScriptProperties: () => ({ getProperty: (k) => (k in props ? props[k] : null) }) },
+    PropertiesService: { getScriptProperties: () => ({ getProperty: (k) => (k in props ? props[k] : null), deleteProperty: (k) => { delete props[k]; } }) },
     LockService: { getScriptLock: () => ({
       waitLock() { if (lockState.held) throw new Error('lock timeout'); lockState.held = true; lockState.acquisitions++; lockState.maxConcurrent = Math.max(lockState.maxConcurrent, 1); },
       releaseLock() { lockState.held = false; lockState.releases++; }
     }) },
-    Utilities: { getUuid: () => crypto.randomUUID() },
+    Utilities: { getUuid: () => crypto.randomUUID(), formatDate: () => '20260101_000000' },
     Logger: { log() {} },
     Session: { getActiveUser: () => ({ getEmail: () => session.email }), getEffectiveUser: () => ({ getEmail: () => session.email }) },
     ContentService: { MimeType: { JSON: 'JSON' }, createTextOutput: (s) => ({ s, setMimeType() { return this; }, getContent() { return this.s; } }) },

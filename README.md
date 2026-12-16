@@ -90,3 +90,6 @@ Cobertos automaticamente (inclui a aba Apuracao legível): 11 votantes/8 categor
 
 ## Pendências suas
 Criar planilha, projetos Apps Script e repositório; preencher `API_URL`; rodar os testes manuais; trocar o `ADMIN_EMAIL` pelo e-mail real da Sofia.
+
+## Zerar a votação (depois dos testes)
+No projeto Apps Script público: Configurações do projeto > Propriedades do script > adicione `CONFIRMAR_RESET` = `SIM`. Depois selecione a função `resetVotacao` e Executar. Ela grava um backup (aba `Backup_AAAAMMDD_HHMMSS`), zera votos, participação, encerramento antecipado e as abas de resultado, e apaga a propriedade (cada reset exige nova confirmação). Só roda no editor, nunca pela web. Faça isso antes de divulgar o link.

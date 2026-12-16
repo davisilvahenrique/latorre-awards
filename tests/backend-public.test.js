@@ -207,3 +207,19 @@ test('aba Apuracao legível: nomes, votos, percentual e líder/empate', () => {
   assert.equal(first[2], 2); assert.equal(first[3], 66.7); assert.equal(first[4], 'LÍDER');
   assert.equal(rows[2][4], '');
 });
+
+test('resetVotacao: exige confirmação, faz backup e zera tudo (inclusive encerramento)', () => {
+  const { env, vote, state } = fresh();
+  vote('davi', rid(1)); vote('bem', rid(2));
+  assert.throws(() => env.ctx.resetVotacao(), /CONFIRMAR_RESET/);
+  assert.equal(Object.keys(state().participants).length, 2);
+  env.props.CONFIRMAR_RESET = 'SIM';
+  env.sheets.Configuracoes.rows.find((r) => r[0] === 'encerrada_antecipadamente')[1] = 'x';
+  env.ctx.resetVotacao();
+  assert.equal(Object.keys(state().participants).length, 0);
+  assert.equal(env.sheets.Votos.rows.length, 1);
+  assert.equal(env.sheets.Apuracao.rows.every((r, i) => i === 0 || r[2] === 0), true);
+  assert.ok(env.sheets.Backup_20260101_000000.rows[1][1].includes('"davi"'));
+  assert.equal(env.lockState.held, false);
+  assert.equal(vote('davi', rid(3)).success, true);
+});

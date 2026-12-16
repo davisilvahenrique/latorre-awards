@@ -537,6 +537,39 @@ function setupDatabase() {
   Logger.log('Banco inicializado. Votantes: ' + CATALOG.voters.length + ', categorias: ' + CATALOG.categories.length);
 }
 
+/**
+ * Zera a votação (use depois dos testes, ANTES de divulgar o link).
+ * Só roda no editor, nunca pela web. Exige a Script Property CONFIRMAR_RESET = SIM
+ * (ela é apagada ao final, então cada reset precisa ser confirmado de novo).
+ * Antes de zerar, grava um backup do estado numa aba "Backup_AAAAMMDD_HHMMSS".
+ */
+function resetVotacao() {
+  var props = PropertiesService.getScriptProperties();
+  if (props.getProperty('CONFIRMAR_RESET') !== 'SIM') {
+    throw new Error('Reset cancelado. Crie a Script Property CONFIRMAR_RESET com valor SIM e rode de novo.');
+  }
+  var lock = LockService.getScriptLock();
+  lock.waitLock(25000);
+  try {
+    var book = ss_();
+    var cfg = book.getSheetByName(SHEETS.CONFIG);
+    var stamp = Utilities.formatDate(new Date(), 'America/Sao_Paulo', 'yyyyMMdd_HHmmss');
+    var backup = book.insertSheet('Backup_' + stamp);
+    backup.getRange(1, 1, 1, 2).setValues([['chave', 'valor']]);
+    backup.getRange(2, 1, 1, 2).setValues([[STATE_KEY, getConfig_(STATE_KEY)]]);
+    var row = findConfigRow_(cfg, STATE_KEY);
+    cfg.getRange(row, 2).setValue(JSON.stringify(emptyState_()));
+    var early = findConfigRow_(cfg, EARLY_CLOSE_KEY);
+    if (early > 0) cfg.getRange(early, 2).setValue('');
+    SpreadsheetApp.flush();
+    rebuildProjectionsFromState_(emptyState_());
+    props.deleteProperty('CONFIRMAR_RESET');
+    Logger.log('Votação zerada. Backup em Backup_' + stamp);
+  } finally {
+    lock.releaseLock();
+  }
+}
+
 /** Reconstrói Votos/Participacao/Resultados a partir do estado canônico (recuperação de falhas). */
 function rebuildProjections() {
   var lock = LockService.getScriptLock();
