@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Latorre Awards 2026 - Admin</title>
+<style>
+:root{color-scheme:dark;--gold:#D4B371;--bg:#101010;--card:#1C1C1C;--cream:#F1E5CD;--muted:#bdb2a0;--line:#51432b}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top,#302418,var(--bg) 65%) fixed;color:var(--cream);font:16px/1.5 system-ui,sans-serif;min-height:100vh}
+main{max-width:900px;margin:auto;padding:24px 16px}
+h1,h2,h3{font-family:Georgia,serif;font-weight:400;line-height:1.2}
+h1{color:var(--gold);letter-spacing:.08em;font-size:clamp(28px,6vw,44px);margin:.2em 0}
+.gold{color:var(--gold)}.muted{color:var(--muted)}
+.card{padding:20px;border:1px solid var(--line);border-radius:18px;background:var(--card);margin:16px 0;box-shadow:0 20px 50px #0005}
+button{font:inherit;color:inherit;border:1px solid var(--line);background:#26211a;border-radius:10px;padding:12px 16px;min-height:46px;cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.primary{background:linear-gradient(110deg,#c39a53,#ecd398);color:#171109;font-weight:700;border:0}
+button.danger{border-color:#8a3a3a;color:#ffb4b4}
+button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+input{font:inherit;color:inherit;background:#26211a;border:1px solid var(--line);border-radius:10px;padding:12px;min-height:46px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stat{padding:14px;border:1px solid var(--line);border-radius:14px;text-align:center}
+.stat b{display:block;font:400 34px Georgia,serif;color:var(--gold)}
+table{width:100%;border-collapse:collapse}
+td,th{padding:8px;border-bottom:1px solid var(--line);text-align:left}
+.badge{padding:2px 10px;border-radius:99px;font-size:13px}
+.ok{background:#27401f;color:#c9f0b8}.pend{background:#46351c;color:#ffe5ad}
+.bar{height:14px;background:#383024;border-radius:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#c39a53,#ecd398)}
+.bar.win i{box-shadow:0 0 10px #d4b371aa}
+.nom{margin:10px 0}
+.err{background:#4a1f1f;color:#ffd0d0;padding:10px;border-radius:10px;margin:10px 0}
+#show{position:fixed;inset:0;background:radial-gradient(ellipse at top,#302418,#101010 70%);z-index:20;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}
+#show.on{display:flex}
+#show h2{font-size:clamp(28px,5vw,60px);margin:.2em 0}
+#show .win{font:400 clamp(30px,6vw,72px) Georgia,serif;color:var(--gold);margin:.4em 0;text-shadow:0 0 30px #d4b37155}
+#show .sub{font-size:clamp(16px,2.5vw,28px);color:var(--muted)}
+#show .ctl{position:absolute;bottom:20px;display:flex;gap:10px}
+#show .hint{position:absolute;top:14px;right:18px;font-size:13px;color:var(--muted)}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:30}
+.hide{display:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <h1>LATORRE AWARDS <span class="muted">2026 · Admin</span></h1>
+  <div id="err" class="err hide" role="alert"></div>
+
+  <section class="card" id="panel">
+    <div class="stats" id="stats"></div>
+    <p>Status da votação: <b id="status" class="gold">…</b></p>
+    <div class="row">
+      <button id="refresh">Atualizar</button>
+      <button id="closeEarly" class="danger">Encerrar votação antecipadamente</button>
+    </div>
+  </section>
+
+  <section class="card"><h2>Participação</h2><table id="voters"></table></section>
+
+  <section class="card">
+    <h2>Resultados</h2>
+    <p class="muted">Ocultos por padrão. Só são consultados no servidor quando você revela.</p>
+    <div class="row">
+      <button id="reveal" class="primary">Revelar resultados</button>
+      <button id="csv" disabled>Exportar CSV</button>
+      <button id="award" class="primary">Modo premiação</button>
+    </div>
+    <div id="results"></div>
+  </section>
+</main>
+
+<div id="show" role="dialog" aria-label="Modo premiação">
+  <div class="hint">← → navegar · Espaço revelar · Esc sair</div>
+  <div class="gold" id="showIdx"></div>
+  <h2 id="showTitle"></h2>
+  <div id="showBody"></div>
+  <div class="ctl">
+    <button id="prev">← Anterior</button>
+    <button id="revealWin" class="primary">Revelar vencedor</button>
+    <button id="next">Próxima →</button>
+    <button id="exit">Sair</button>
+  </div>
+</div>
+<canvas id="fx"></canvas>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const run = (fn, ...args) => new Promise((res, rej) => google.script.run.withSuccessHandler(res).withFailureHandler((e) => rej(e)) [fn](...args));
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let results = null;
+
+function showErr(e) { const el = $('#err'); el.textContent = 'Erro: ' + (e && e.message ? e.message : e); el.classList.remove('hide'); }
+function clearErr() { $('#err').classList.add('hide'); }
+
+async function loadDash() {
+  clearErr();
+  try {
+    const d = await run('adminGetDashboard');
+    $('#stats').innerHTML = [['Total de votantes', d.totalVoters], ['Já votaram', d.voted], ['Pendentes', d.pending], ['Participação', d.participationPercent + '%']]
+      .map(([k, v]) => `<div class="stat"><b>${v}</b>${k}</div>`).join('');
+    $('#status').textContent = d.status.label;
+    $('#closeEarly').disabled = !d.status.open;
+    $('#voters').innerHTML = d.voters.map((v) => `<tr><td>${esc(v.name)}</td><td><span class="badge ${v.voted ? 'ok' : 'pend'}">${v.voted ? 'Votou' : 'Pendente'}</span></td></tr>`).join('');
+  } catch (e) { showErr(e); }
+}
+
+function renderResults() {
+  $('#results').innerHTML = results.categories.map((c) => `<h3>${esc(c.title)} <span class="muted">(${c.totalVotes} votos)</span></h3>` +
+    c.nominees.map((n) => { const w = c.winners.some((x) => x.id === n.id);
+      return `<div class="nom"><div>${w ? '🏆 ' : ''}${esc(n.label)} — <b>${n.votes}</b> (${String(n.percent).replace('.', ',')}%)</div><div class="bar ${w ? 'win' : ''}"><i style="width:${n.percent}%"></i></div></div>`; }).join('') +
+    `<p class="gold">${c.winners.length === 0 ? 'Sem votos ainda.' : c.tie ? 'EMPATE: ' + c.winners.map((w) => esc(w.label)).join(' · ') : 'Vencedor: ' + esc(c.winners[0].label)}</p>`).join('');
+}
+
+async function fetchResults() { results = await run('adminGetResults'); $('#csv').disabled = false; return results; }
+
+$('#refresh').onclick = async () => { await loadDash(); if (results) { try { await fetchResults(); renderResults(); } catch (e) { showErr(e); } } };
+$('#reveal').onclick = async () => { clearErr(); try { await fetchResults(); renderResults(); } catch (e) { showErr(e); } };
+
+$('#csv').onclick = async () => {
+  try {
+    const csv = await run('adminExportCsv');
+    const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' }); // BOM UTF-8 p/ Excel
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'latorre-awards-2026-resultados.csv';
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  } catch (e) { showErr(e); }
+};
+
+$('#closeEarly').onclick = async () => {
+  if (!confirm('Encerrar a votação AGORA? Isso é irreversível: não será possível reabrir.')) return;
+  const t = prompt('Para confirmar, digite ENCERRAR:');
+  if (t !== 'ENCERRAR') return;
+  try { await run('adminCloseEarly', t); await loadDash(); } catch (e) { showErr(e); }
+};
+
+/* ---------- confetes dourados ---------- */
+function confetti() {
+  if (reduce) return;
+  const cv = $('#fx'), ctx = cv.getContext('2d'); cv.width = innerWidth; cv.height = innerHeight;
+  const cols = ['#D4B371', '#ecd398', '#c39a53', '#F1E5CD'];
+  const ps = Array.from({ length: 220 }, () => ({ x: Math.random() * cv.width, y: -20 - Math.random() * cv.height * .6, w: 6 + Math.random() * 7, h: 9 + Math.random() * 9, vy: 2.5 + Math.random() * 4, vx: -2 + Math.random() * 4, r: Math.random() * 6, vr: -.2 + Math.random() * .4, c: cols[(Math.random() * cols.length) | 0] }));
+  const t0 = performance.now();
+  (function f(t) { ctx.clearRect(0, 0, cv.width, cv.height);
+    ps.forEach((p) => { p.x += p.vx; p.y += p.vy; p.r += p.vr; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); ctx.restore(); });
+    if (t - t0 < 6000) requestAnimationFrame(f); else ctx.clearRect(0, 0, cv.width, cv.height); })(t0);
+}
+
+/* ---------- modo premiação ---------- */
+let idx = 0, revealed = false;
+function drawShow() {
+  const c = results.categories[idx];
+  $('#showIdx').textContent = `Categoria ${idx + 1} de ${results.categories.length}`;
+  $('#showTitle').textContent = c.title;
+  if (!revealed) $('#showBody').innerHTML = '<div class="win">E o vencedor é…</div><div class="sub">🤫</div>';
+  else if (!c.winners.length) $('#showBody').innerHTML = '<div class="sub">Nenhum voto registrado nesta categoria.</div>';
+  else $('#showBody').innerHTML = (c.tie ? '<div class="sub">EMPATE!</div>' : '<div class="sub">O vencedor é</div>') + c.winners.map((w) => `<div class="win">🏆 ${esc(w.label)}</div>`).join('') + `<div class="sub">${c.winners[0].votes} voto(s)</div>`;
+  $('#revealWin').disabled = revealed; $('#prev').disabled = idx === 0; $('#next').disabled = idx === results.categories.length - 1;
+}
+function revealWinner() { if (revealed) return; revealed = true; drawShow(); confetti(); }
+function nav(d) { const n = idx + d; if (n < 0 || n >= results.categories.length) return; idx = n; revealed = false; drawShow(); }
+async function enterShow() {
+  try { await fetchResults(); } catch (e) { return showErr(e); }
+  idx = 0; revealed = false; $('#show').classList.add('on'); drawShow();
+  const el = document.documentElement; if (el.requestFullscreen) { try { await el.requestFullscreen(); } catch (_) {} }
+}
+function exitShow() { $('#show').classList.remove('on'); if (document.fullscreenElement) document.exitFullscreen(); }
+$('#award').onclick = enterShow; $('#revealWin').onclick = revealWinner; $('#prev').onclick = () => nav(-1); $('#next').onclick = () => nav(1); $('#exit').onclick = exitShow;
+document.addEventListener('keydown', (e) => { if (!$('#show').classList.contains('on')) return;
+  if (e.key === 'ArrowRight') nav(1); else if (e.key === 'ArrowLeft') nav(-1); else if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); revealWinner(); } else if (e.key === 'Escape') exitShow(); });
+
+loadDash();
+</script>
+</body>
+</html>
