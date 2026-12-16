@@ -24,7 +24,7 @@ const check = process.argv.includes('--check');
 let bad = 0;
 for (const f of ['backend/public/Code.gs', 'backend/admin/Code.gs']) {
   const p = path.join(root, f);
-  const cur = fs.readFileSync(p, 'utf8');
+  const cur = fs.readFileSync(p, 'utf8').split('\r\n').join('\n');
   const next = cur.replace(re, () => block);
   if (cur !== next) {
     if (check) { console.error('FORA DE SINCRONIA: ' + f); bad++; } else { fs.writeFileSync(p, next); console.log('atualizado: ' + f); }
