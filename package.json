@@ -1,0 +1,9 @@
+{
+  "name": "latorre-awards",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/",
+    "sync": "node tools/sync-catalog.js",
+    "dev": "node tests/mock-server.js 8080"
+  }
+}
