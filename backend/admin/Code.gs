@@ -11,7 +11,7 @@
  * Não há reabertura da votação, exclusão de votos nem reinicialização.
  */
 
-var VOTING_DEADLINE_MS = Date.UTC(2026, 11, 17, 3, 0, 0); // 2026-12-17T00:00:00-03:00 (exclusivo)
+var VOTING_DEADLINE_MS = Date.UTC(2026, 11, 21, 3, 0, 0); // 2026-12-21T00:00:00-03:00 (exclusivo)
 var STATE_KEY = 'estado_canonico';
 var EARLY_CLOSE_KEY = 'encerrada_antecipadamente';
 var CONFIG_SHEET = 'Configuracoes';

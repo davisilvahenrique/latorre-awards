@@ -4,7 +4,7 @@ Votação familiar: frontend estático (GitHub Pages) + API em Google Apps Scrip
 
 > **Status:** código pronto e testado localmente (41 testes automatizados com mocks do Apps Script). **Nada foi publicado ainda.** Planilha, Apps Script e GitHub Pages dependem de suas contas e precisam ser criados por você, seguindo abaixo. Só considere "no ar" depois do passo 14.
 
-**Prazo:** 16/12/2026 às 23h59min59s (Brasília). Limite exclusivo: `2026-12-17T00:00:00-03:00`. O servidor decide, não o relógio do aparelho.
+**Prazo:** 20/12/2026 às 23h59min59s (Brasília). Limite exclusivo: `2026-12-21T00:00:00-03:00`. O servidor decide, não o relógio do aparelho.
 
 ## Estrutura
 

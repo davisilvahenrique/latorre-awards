@@ -19,7 +19,7 @@
  * Script Properties necessárias: SPREADSHEET_ID
  */
 
-var VOTING_DEADLINE_MS = Date.UTC(2026, 11, 17, 3, 0, 0); // 2026-12-17T00:00:00-03:00 (limite EXCLUSIVO)
+var VOTING_DEADLINE_MS = Date.UTC(2026, 11, 21, 3, 0, 0); // 2026-12-21T00:00:00-03:00 (limite EXCLUSIVO)
 var STATE_KEY = 'estado_canonico';
 var EARLY_CLOSE_KEY = 'encerrada_antecipadamente';
 var SHEETS = { VOTERS: 'Votantes', VOTES: 'Votos', PART: 'Participacao', RESULTS: 'Resultados', READABLE: 'Apuracao', CONFIG: 'Configuracoes' };
@@ -530,7 +530,7 @@ function setupDatabase() {
 
   if (findConfigRow_(cfg, STATE_KEY) < 0) cfg.appendRow([STATE_KEY, JSON.stringify(emptyState_())]);
   if (findConfigRow_(cfg, EARLY_CLOSE_KEY) < 0) cfg.appendRow([EARLY_CLOSE_KEY, '']);
-  if (findConfigRow_(cfg, 'prazo_votacao') < 0) cfg.appendRow(['prazo_votacao', '2026-12-17T00:00:00-03:00 (exclusivo)']);
+  if (findConfigRow_(cfg, 'prazo_votacao') < 0) cfg.appendRow(['prazo_votacao', '2026-12-21T00:00:00-03:00 (exclusivo)']);
 
   var def = book.getSheetByName('Página1') || book.getSheetByName('Planilha1') || book.getSheetByName('Sheet1');
   if (def && book.getSheets().length > 1) book.deleteSheet(def);

@@ -43,9 +43,9 @@ test('Momo é a campeã destacada com coroa', () => {
   assert.equal(momo.text, 'Momo'); assert.equal(momo.champion, true); assert.ok(momo.context.includes('♛ Atual campeã.'));
 });
 
-test('prazo: 17/12/2026 00:00 -03:00 (exclusivo)', () => {
-  assert.equal(config.VOTING_DEADLINE, Date.UTC(2026, 11, 17, 3, 0, 0));
-  assert.match(read('js/config.js'), /new Date\(\s*'2026-12-17T00:00:00-03:00'\s*\)\.getTime\(\)/);
+test('prazo: 21/12/2026 00:00 -03:00 (exclusivo)', () => {
+  assert.equal(config.VOTING_DEADLINE, Date.UTC(2026, 11, 21, 3, 0, 0));
+  assert.match(read('js/config.js'), /new Date\(\s*'2026-12-21T00:00:00-03:00'\s*\)\.getTime\(\)/);
 });
 
 test('catálogo dos backends sincronizado com config.js', () => {

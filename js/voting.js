@@ -76,7 +76,7 @@
       case 'name':
         return `<section class="card center screen"><h2 tabindex="-1">Quem está votando?</h2><p>Selecione seu nome para começar.</p><select id="voter" aria-label="Seu nome"><option value="">Selecione seu nome</option>${C.VOTERS.map((v) => `<option value="${v.id}" ${v.id === S.voterId ? 'selected' : ''}>${esc(v.name)}</option>`).join('')}</select>${err}${btn(S.busy ? '<span class="spinner"></span>Verificando…' : 'INICIAR VOTAÇÃO →', 'identify', !S.voterId || S.busy)}<p>Uma votação por familiar.</p></section>`;
       case 'closed':
-        return `<section class="card center screen"><div>${trophy}</div><h2 tabindex="-1" class="gold">Votação encerrada</h2><p>O prazo terminou em 16/12 às 23h59min59s (Brasília). Agora é só aguardar a grande revelação dos vencedores!</p></section>`;
+        return `<section class="card center screen"><div>${trophy}</div><h2 tabindex="-1" class="gold">Votação encerrada</h2><p>O prazo terminou em 20/12 às 23h59min59s (Brasília). Agora é só aguardar a grande revelação dos vencedores!</p></section>`;
       case 'already':
         return `<section class="card center screen"><h2 tabindex="-1" class="gold">Você já votou${voterName() ? ', ' + esc(voterName()) : ''}!</h2><p>Cada familiar vota uma única vez e o voto não pode ser alterado. Aguarde a premiação!</p>${btn('Voltar', 'reset', false, 'secondary')}</section>`;
       case 'vote': {

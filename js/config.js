@@ -4,9 +4,9 @@
  * Os textos de categorias/indicações vêm do index.html original, sem alterações.
  */
 
-// Limite EXCLUSIVO: a partir de 17/12/2026 00:00:00 (Brasília) nenhuma votação é aceita.
-// Equivale a 16/12/2026 às 23h59min59s. O servidor revalida (o relógio do aparelho não é confiável).
-const VOTING_DEADLINE = new Date('2026-12-17T00:00:00-03:00').getTime();
+// Limite EXCLUSIVO: a partir de 21/12/2026 00:00:00 (Brasília) nenhuma votação é aceita.
+// Equivale a 20/12/2026 às 23h59min59s. O servidor revalida (o relógio do aparelho não é confiável).
+const VOTING_DEADLINE = new Date('2026-12-21T00:00:00-03:00').getTime();
 
 const LATORRE_CONFIG = {
   // URL de implantação do Apps Script público, terminada em /exec.
@@ -14,7 +14,7 @@ const LATORRE_CONFIG = {
   API_URL: 'https://script.google.com/macros/s/AKfycbzJi3ycSZrDBb0A6Fa5_k3YR6L8fIRkvSKrEGpnbJN5QbPGIv4OMdKK6NFuwlyowC79/exec',
 
   VOTING_DEADLINE: VOTING_DEADLINE,
-  DEADLINE_TEXT: 'Até 16/12 às 23h59 — Brasília',
+  DEADLINE_TEXT: 'Até 20/12 às 23h59 — Brasília',
   REQUEST_TIMEOUT_MS: 20000,
 
   // Ordem alfabética. `id` é estável e é o que o backend valida.

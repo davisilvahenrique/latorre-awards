@@ -89,7 +89,7 @@ test('retry do mesmo requestId é idempotente (não duplica) mesmo depois do pra
   assert.equal(vote('bem', rid(1)).code, 'OK');
   const again = vote('bem', rid(1));
   assert.equal(again.success, true); assert.equal(again.code, 'ALREADY_RECORDED');
-  env.clock.t = Date.UTC(2026, 11, 17, 3, 0, 5); // após o prazo
+  env.clock.t = Date.UTC(2026, 11, 21, 3, 0, 5); // após o prazo
   assert.equal(vote('bem', rid(1)).success, true);
   assert.equal(Object.values(state().counts).reduce((a, b) => a + b, 0), 8);
 });
@@ -102,10 +102,10 @@ test('requestId já usado por outro votante é recusado', () => {
 
 test('encerramento automático: 23:59:59 aceita, 00:00:00 rejeita (limite exclusivo)', () => {
   const { env, vote, get } = fresh();
-  env.clock.t = Date.UTC(2026, 11, 17, 2, 59, 59); // 16/12 23:59:59 BRT
+  env.clock.t = Date.UTC(2026, 11, 21, 2, 59, 59); // 20/12 23:59:59 BRT
   assert.equal(get({ action: 'getStatus' }).data.open, true);
   assert.equal(vote('davi', rid(1)).success, true);
-  env.clock.t = Date.UTC(2026, 11, 17, 3, 0, 0);   // 17/12 00:00:00 BRT
+  env.clock.t = Date.UTC(2026, 11, 21, 3, 0, 0);   // 21/12 00:00:00 BRT
   assert.equal(get({ action: 'getStatus' }).data.open, false);
   const r = vote('luisa', rid(2));
   assert.equal(r.success, false); assert.equal(r.code, 'CLOSED');

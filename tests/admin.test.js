@@ -78,7 +78,7 @@ test('encerramento antecipado exige confirmação, vale e não reabre', () => {
 
 test('após o prazo oficial o status é encerrado e não há reabertura', () => {
   const env = setup();
-  env.clock.t = Date.UTC(2026, 11, 17, 3, 0, 0);
+  env.clock.t = Date.UTC(2026, 11, 21, 3, 0, 0);
   const d = env.ctx.adminGetDashboard();
   assert.equal(d.status.open, false); assert.equal(d.status.reason, 'deadline');
   assert.throws(() => env.ctx.adminCloseEarly('ENCERRAR'), /já está encerrada/);
